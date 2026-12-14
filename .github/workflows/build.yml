@@ -1,0 +1,37 @@
+
+name: Build Mario Remastered PSP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install PSP SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pspdev
+
+      - name: Configure PSP SDK
+        run: |
+          echo "/usr/local/pspdev/bin" >> $GITHUB_PATH
+          echo "PSPDEV=/usr/local/pspdev" >> $GITHUB_ENV
+          echo "PSPSDK=/usr/local/pspdev/psp/sdk" >> $GITHUB_ENV
+
+      - name: Build Mario Remastered
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          make
+
+      - name: Upload PSP game
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mario-Remastered-PSP
+          path: EBOOT.PBP
