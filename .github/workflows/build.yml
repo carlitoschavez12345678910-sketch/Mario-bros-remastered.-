@@ -8,29 +8,33 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Download source
         uses: actions/checkout@v4
 
-      - name: Install PSP SDK
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pspdev
+          sudo apt-get install -y build-essential cmake pkgconf libreadline8 libusb-0.1 libgpgme11 libarchive-tools fakeroot wget
 
-      - name: Configure PSP SDK
+      - name: Install PSPDEV SDK
         run: |
-          echo "/usr/local/pspdev/bin" >> $GITHUB_PATH
-          echo "PSPDEV=/usr/local/pspdev" >> $GITHUB_ENV
-          echo "PSPSDK=/usr/local/pspdev/psp/sdk" >> $GITHUB_ENV
+          wget https://github.com/pspdev/pspdev/releases/latest/download/pspdev-ubuntu-latest-x86_64.tar.gz
+          tar -xzf pspdev-ubuntu-latest-x86_64.tar.gz -C "$GITHUB_WORKSPACE"
+          echo "$GITHUB_WORKSPACE/pspdev/bin" >> "$GITHUB_PATH"
+          echo "PSPDEV=$GITHUB_WORKSPACE/pspdev" >> "$GITHUB_ENV"
+
+      - name: Verify PSP SDK
+        run: |
+          psp-config --pspsdk-path
 
       - name: Build Mario Remastered
         run: |
-          export PATH="$PSPDEV/bin:$PATH"
           make
 
-      - name: Upload PSP game
+      - name: Upload EBOOT
         uses: actions/upload-artifact@v4
         with:
           name: Mario-Remastered-PSP
